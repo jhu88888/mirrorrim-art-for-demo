@@ -1,0 +1,173 @@
+{
+  "version": 1,
+  "user": {
+    "id": "demo-user",
+    "full_name": "Canvas Journal Creator",
+    "email": "creator@example.test",
+    "bio": "收集光、色彩，以及生活里微小的灵感。",
+    "credits": 500,
+    "is_paid": false,
+    "avatar_url": "/art/02.svg"
+  },
+  "gallery": [
+    {
+      "id": "art-1",
+      "title": "光落下的地方",
+      "category": "LIGHT & SPACE",
+      "image_url": "/art/01.svg",
+      "prompt": "光落下的地方，极简建筑，柔和光线，细腻材质，编辑摄影风格"
+    },
+    {
+      "id": "art-2",
+      "title": "在安静中构图",
+      "category": "NATURE STUDY",
+      "image_url": "/art/02.svg",
+      "prompt": "在安静中构图，极简建筑，柔和光线，细腻材质，编辑摄影风格"
+    },
+    {
+      "id": "art-3",
+      "title": "梦的另一种颜色",
+      "category": "COLOR STORIES",
+      "image_url": "/art/03.svg",
+      "prompt": "梦的另一种颜色，极简建筑，柔和光线，细腻材质，编辑摄影风格"
+    },
+    {
+      "id": "art-4",
+      "title": "把日常变成灵感",
+      "category": "LIGHT & SPACE",
+      "image_url": "/art/04.svg",
+      "prompt": "把日常变成灵感，极简建筑，柔和光线，细腻材质，编辑摄影风格"
+    },
+    {
+      "id": "art-5",
+      "title": "关于留白的练习",
+      "category": "NATURE STUDY",
+      "image_url": "/art/05.svg",
+      "prompt": "关于留白的练习，极简建筑，柔和光线，细腻材质，编辑摄影风格"
+    },
+    {
+      "id": "art-6",
+      "title": "柔软的边界",
+      "category": "COLOR STORIES",
+      "image_url": "/art/06.svg",
+      "prompt": "柔软的边界，极简建筑，柔和光线，细腻材质，编辑摄影风格"
+    }
+  ],
+  "articles": [
+    {
+      "id": "article-1",
+      "slug": "light-as-a-story",
+      "title": "让光线成为叙事的一部分",
+      "subtitle": "一张图的情绪，往往从第一束光开始。",
+      "body": "## 先观察，再开始\n\n在创作之前，给自己一点观察的时间。光线从哪个方向进入房间？阴影是锋利的，还是温柔的？这些细节决定了画面的气质。\n\n## 从三个词开始\n\n选择三个描述场景的词：**安静、清晨、温暖**。再把它们转成可以看见的元素：浅色墙面、低角度日光和轻微的空气感。\n\n> 让画面有一个明确的重心，也给想象留一点空间。\n\n## 带着想法进入 Art Room\n\n用一句简单的话描述你看到的场景，然后尝试不同的画幅和色调。这里的演示会使用本地示例作品，帮助你体验完整的创作流程。",
+      "author": "Canvas Journal",
+      "cover_image": "/art/01.svg",
+      "published_date": "2026-12-18T12:00:00.000Z",
+      "status": "published",
+      "tags": ["视觉手记", "创作过程"],
+      "default_locale": "zh",
+      "translations": [],
+      "cta_path": "/ArtRoom"
+    },
+    {
+      "id": "article-2",
+      "slug": "a-reference-image",
+      "title": "一张参考图，可以走多远？",
+      "subtitle": "保留熟悉的轮廓，尝试不一样的情绪。",
+      "body": "## 从你自己的图片出发\n\n参考图提供了一个起点：构图、色彩或材质。选择一张主体清晰的照片，上传到 Art Room 的图生图面板。\n\n## 每次只改变一件事\n\n先试试暖色调，再看看黑白。把注意力放在对比关系上，比同时修改许多条件更容易找到方向。\n\n## 记录你的选择\n\n每次生成都会进入最近创作。保留你的提示词和画幅设置，下一次就可以从这里继续。\n\n本地 demo 的图生图使用图片色彩滤镜，不调用真实 AI。",
+      "author": "Canvas Journal",
+      "cover_image": "/art/02.svg",
+      "published_date": "2026-12-17T12:00:00.000Z",
+      "status": "published",
+      "tags": ["视觉手记", "创作过程"],
+      "default_locale": "zh",
+      "translations": [],
+      "cta_path": "/ArtRoom"
+    },
+    {
+      "id": "article-3",
+      "slug": "room-for-imagination",
+      "title": "给创作留一点空白",
+      "subtitle": "关于节奏、克制，以及没有被填满的地方。",
+      "body": "## 空白不是空缺\n\n空间让主体有了呼吸的余地。无论是构图、页面还是文字，删掉不必要的内容，通常会让真正重要的部分更清晰。\n\n## 建立一个小小的视觉档案\n\n收集喜欢的颜色、建筑轮廓和光影。用 Journal 记录它们为什么打动你。\n\n## 从一个小作品开始\n\n不需要一次完成宏大的系列。先完成一张图，保存下来，再回到它。创作的连续性往往比单次结果更重要。",
+      "author": "Canvas Journal",
+      "cover_image": "/art/03.svg",
+      "published_date": "2026-12-16T12:00:00.000Z",
+      "status": "published",
+      "tags": ["视觉手记", "创作过程"],
+      "default_locale": "zh",
+      "translations": [],
+      "cta_path": "/ArtRoom"
+    }
+  ],
+  "creations": [
+    {
+      "id": "seed-1",
+      "user_id": "demo-user",
+      "prompt": "光落下的地方，极简建筑，柔和光线，细腻材质，编辑摄影风格",
+      "image_url": "/art/01.svg",
+      "thumbnail_url": "/art/01.svg",
+      "image_size": "4:5",
+      "media_type": "image",
+      "model_used": "Local mock",
+      "mode": "text-to-image",
+      "style": "dream",
+      "created_date": "2026-12-18T11:00:00.000Z"
+    },
+    {
+      "id": "seed-2",
+      "user_id": "demo-user",
+      "prompt": "在安静中构图，极简建筑，柔和光线，细腻材质，编辑摄影风格",
+      "image_url": "/art/02.svg",
+      "thumbnail_url": "/art/02.svg",
+      "image_size": "4:5",
+      "media_type": "image",
+      "model_used": "Local mock",
+      "mode": "text-to-image",
+      "style": "dream",
+      "created_date": "2026-12-18T12:00:00.000Z"
+    },
+    {
+      "id": "seed-3",
+      "user_id": "demo-user",
+      "prompt": "梦的另一种颜色，极简建筑，柔和光线，细腻材质，编辑摄影风格",
+      "image_url": "/art/03.svg",
+      "thumbnail_url": "/art/03.svg",
+      "image_size": "4:5",
+      "media_type": "image",
+      "model_used": "Local mock",
+      "mode": "text-to-image",
+      "style": "dream",
+      "created_date": "2026-12-18T13:00:00.000Z"
+    }
+  ],
+  "packages": [
+    {
+      "id": "starter",
+      "name": "灵感起步",
+      "credits": 500,
+      "price": 9
+    },
+    {
+      "id": "studio",
+      "name": "创作日常",
+      "credits": 1500,
+      "price": 19
+    },
+    {
+      "id": "collection",
+      "name": "无限想象",
+      "credits": 4000,
+      "price": 39
+    }
+  ],
+  "creditLogs": [
+    {
+      "id": "welcome",
+      "amount": 500,
+      "description": "Demo 初始积分",
+      "created_date": "2026-12-18T09:00:00.000Z"
+    }
+  ],
+  "payments": []
+}

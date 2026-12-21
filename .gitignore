@@ -1,0 +1,7 @@
+node_modules/
+dist/
+data/db.json*
+data/media/
+.env*
+.DS_Store
+*.log
