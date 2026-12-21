@@ -35,7 +35,7 @@ export function Loading() {
   return (
     <div className="loading" role="status">
       <span className="spinner" />
-      正在准备你的创作空间…
+      Preparing your studio…
     </div>
   );
 }
@@ -65,12 +65,12 @@ function Shell() {
     <DemoContext.Provider value={{ ...data, refresh }}>
       <ScrollReset />
       <header className="header">
-        <Link to="/" className="wordmark" aria-label="Canvas Journal 首页">
+        <Link to="/" className="wordmark" aria-label="Canvas Journal home">
           Canvas<span>journal</span>
         </Link>
-        <nav aria-label="主导航">
+        <nav aria-label="Main navigation">
           <NavLink to="/" end>
-            首页
+            Home
           </NavLink>
           <NavLink to="/ArtRoom">Art Room</NavLink>
           <NavLink to="/journal">Journal</NavLink>
@@ -82,14 +82,14 @@ function Shell() {
           </span>
           <NavLink className="account" to="/Profile">
             <span className="avatar">C</span>
-            <span>{data?.user.credits ?? "—"} 积分</span>
+            <span>{data?.user.credits ?? "—"} credits</span>
           </NavLink>
         </div>
       </header>
       {error ? (
         <main className="page">
-          <Notice error>{error}。请确认本地服务正在运行。</Notice>
-          <button onClick={() => refresh().catch(() => {})}>重试</button>
+          <Notice error>{error} Check that the local server is running.</Notice>
+          <button onClick={() => refresh().catch(() => {})}>Retry</button>
         </main>
       ) : !data ? (
         <Loading />
@@ -106,10 +106,10 @@ function Shell() {
             element={
               <main className="page empty">
                 <p className="eyebrow">A LITTLE LESS, A LITTLE BETTER</p>
-                <h1>这个空间暂未开放</h1>
-                <p>当前 demo 保留 Art Room、Journal 和个人页面。</p>
+                <h1>Page unavailable</h1>
+                <p>Explore Art Room, Journal or your profile.</p>
                 <Link className="button primary" to="/ArtRoom">
-                  前往 Art Room ↗
+                  Open Art Room ↗
                 </Link>
               </main>
             }
@@ -118,8 +118,8 @@ function Shell() {
       )}
       <footer>
         <span>Canvas Journal © 2026</span>
-        <span>色彩 · 图像 · 手记</span>
-        <span>本地演示 · 无真实生成或扣款</span>
+        <span>Color · Images · Notes</span>
+        <span>Local demo · No AI calls or real charges</span>
       </footer>
     </DemoContext.Provider>
   );

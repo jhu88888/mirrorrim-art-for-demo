@@ -22,7 +22,7 @@ export default function Modal({ title, onClose, children, busy = false }) {
           className="icon-button"
           onClick={onClose}
           disabled={busy}
-          aria-label="关闭弹窗"
+          aria-label="Close dialog"
         >
           ×
         </button>

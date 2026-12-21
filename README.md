@@ -1,67 +1,49 @@
-# canvas-journal-demo
+# Canvas Journal
 
-Canvas Journal 的轻量本地演示版。React + Vite 前端、Node.js 本地 HTTP API、JSON 文件数据库。**不需要 Docker、云平台、API Key、登录或支付账号。**
+A local image studio and Markdown journal built with React, Vite and Node.js. The demo runs on your computer without a login, Docker, cloud services or API keys.
 
-## 一分钟启动
+## Quick start
 
-需要 Node.js **20.19+ 或 22.12+**（推荐 Node 22 LTS）与 npm。
+Use Node.js 22.12 or later and npm. Run these commands from the repository root.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-打开 **http://127.0.0.1:5173**。前后端同一个命令启动，首次自动从 `data/seed.json` 创建 `data/db.json`。首次安装依赖需要网络；安装完成后，运行 demo 不依赖互联网。
+Open [the local demo](http://127.0.0.1:5173). One command starts both the UI and the API. After the dependencies are installed, the app works offline. If port 5173 is busy, check whether the demo is already running.
 
-## 保留的页面
+## Explore the demo
 
-- `/`：首页、本地作品画廊，点作品可把提示词带入 Art Room。
-- `/ArtRoom`：文生图、图生图两个模式；画幅、色调、参考图上传、预览、SVG 下载、创作历史及删除。
-- `/journal`：博客列表；「管理本地文章」支持创建、编辑、草稿、发布和删除。
-- `/journal/:slug`：Markdown 文章详情。
-- `/Profile`：默认演示用户、个人资料编辑、作品、演示积分、模拟支付与流水。
+- **Home** — Choose a gallery image to bring its prompt into Art Room.
+- **Art Room** — Enter a prompt or upload a PNG, JPEG or WebP image up to 5 MB. Choose a style and aspect ratio, then generate a preview. Revisit recent images, download an SVG or delete a history entry.
+- **Journal** — Read the sample articles or select **Manage posts** to write, edit, publish and delete Markdown posts.
+- **Profile** — Select the credit balance in the header to edit your profile, browse saved work and try a simulated checkout.
 
-默认用户无需登录，初始 500 积分。每次模拟生成消耗 5 积分；可在个人页模拟充值。成功会增加积分，失败/取消不会增加；重复请求不会重复充值。
+Text to image uses the prompt to select one of six local illustrations. Image to image crops and filters your reference photo. The demo uses no AI model and cannot apply edits described in natural language.
 
-**生成是 mock，不是真实 AI：**文生图按提示词选择仓库内置的 6 张 SVG 视觉习作，再应用比例与色调；图生图使用真实上传图片，进行本地色调滤镜与裁切，不会根据文字进行语义重绘。所有结果明确标注 MOCK。没有真实扣费，也没有银行卡输入。
+You start with 500 demo credits. Each preview costs 5 credits. A successful simulated checkout adds credits. Failed or canceled payments leave the balance unchanged. No money changes hands.
 
+## Local storage
 
-## 本地正式构建
+The first launch copies `data/seed.json` to `data/db.json`. The server saves edits and transaction history in that database. Uploaded images and generated SVGs live in `data/media/`. Both locations are ignored by Git. Back them up together to preserve a session.
 
-```sh
-npm run build
-npm start
-```
+Run only one server per database. Stop the server before editing the JSON files. Updating the seed file leaves existing sessions intact.
 
-打开 **http://127.0.0.1:4173**。`npm run preview`同样启动完整本地服务，包含 API；不要直接双击`dist/index.html`。可用 `PORT=4180 npm start` 修改正式服务端口。开发服务固定为 5173，端口被占用会报错。
-
-## 数据库与素材
-
-| 路径             | 用途                                                                 |
-| ---------------- | -------------------------------------------------------------------- |
-| `data/seed.json` | 可提交的种子数据：用户、6 张作品、3 篇文章、3 条示例创作、套餐与流水 |
-| `data/db.json`   | 首次启动生成的可变数据库，所有修改持久化到此文件                     |
-| `data/media/`    | 本地上传的 PNG/JPEG/WebP 与生成的 SVG                                |
-| `public/art/`    | 内置本地 SVG 素材，无外部图床                                        |
-
-`db.json` 和 `media/` 已加入 `.gitignore`。备份 demo 状态时一起复制这两处。编辑 JSON 前先停止服务；修改 `seed.json` 不会覆盖已有数据库。
-
-恢复初始状态（**会清空个人资料改动、文章改动、创作及支付记录**）：
+To restore the sample data, stop the server and run the following command. **This discards local changes, uploads, creations and payment history.**
 
 ```sh
-# 先停止正在运行的服务
 npm run db:reset -- --yes
 ```
 
-下一次启动会使用初始数据。服务采用串行更新与临时文件替换，避免同一进程中并发写入丢数据；不要同时运行两个服务写同一数据库。
-
-## 检查
+## Test and run a production build
 
 ```sh
 npm test
 npm run build
+npm start
 ```
 
-测试使用临时目录，不修改你的 demo 数据。覆盖核心 contract、上传/编辑、文章 CRUD、持久化、余额、充值幂等、并发写入与未启用接口。
+Tests use temporary databases. The built app and its API run at [http://127.0.0.1:4173](http://127.0.0.1:4173). Use `PORT=4180 npm start` to choose another port. The server binds to the loopback address and is intended for a single local user.
 
-API 约定见 [docs/API.md](docs/API.md)。只监听本机 `127.0.0.1`，用于单人本地演示；没有多用户认证或公网部署配置。
+See the [API reference](docs/API.md) for request and response formats.

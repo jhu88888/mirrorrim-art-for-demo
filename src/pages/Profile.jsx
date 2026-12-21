@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { api } from "../api/client";
 import { useDemo, Notice } from "../App";
 import Modal from "../Modal";
-const date = (value) => new Date(value).toLocaleString("zh-CN");
+const date = (value) => new Date(value).toLocaleString("en-US");
 export default function Profile() {
   const { user, packages, refresh } = useDemo();
   const [form, setForm] = useState({
@@ -40,7 +40,7 @@ export default function Profile() {
     try {
       await api.updateUser(form);
       await refresh();
-      setMessage("个人资料已保存到本地。");
+      setMessage("Profile saved locally.");
     } catch (e) {
       setError(e.message);
     } finally {
@@ -61,10 +61,10 @@ export default function Profile() {
       setSelected(null);
       setMessage(
         data.payment.status === "success"
-          ? "模拟支付成功，演示积分已到账。没有发生真实扣款。"
+          ? "Credits added. No money was charged."
           : data.payment.status === "cancel"
-            ? "模拟支付已取消，积分未改变。"
-            : "模拟支付失败，积分未改变。可以重新选择套餐重试。",
+            ? "Payment canceled. Your balance is unchanged."
+            : "Payment failed. Your balance is unchanged. Select a pack to try again.",
       );
     } catch (e) {
       setPayError(e.message);
@@ -76,19 +76,19 @@ export default function Profile() {
     <main className="page profile">
       <div className="profile-heading">
         <div className="profile-avatar">
-          <img src={user.avatar_url} alt="演示用户头像" />
+          <img src={user.avatar_url} alt="Demo profile picture" />
         </div>
         <div>
           <p className="eyebrow">YOUR LITTLE CORNER</p>
           <h1>{user.full_name}</h1>
           <p>
-            {user.email} <span className="outline-pill">演示账号</span>
+            {user.email} <span className="outline-pill">Demo account</span>
           </p>
         </div>
         <div className="credit-card">
-          <span>可用演示积分</span>
+          <span>Available credits</span>
           <strong>{user.credits.toLocaleString()}</strong>
-          <small>仅供本地 demo 使用</small>
+          <small>For local use only</small>
         </div>
       </div>
       <Notice error>{error}</Notice>
@@ -96,11 +96,11 @@ export default function Profile() {
       <div className="profile-layout">
         <section className="panel">
           <p className="eyebrow">ABOUT YOU</p>
-          <h2>个人资料</h2>
+          <h2>Profile</h2>
           <form onSubmit={save}>
             <fieldset disabled={saving}>
               <div className="field">
-                <label htmlFor="name">显示名称</label>
+                <label htmlFor="name">Display name</label>
                 <input
                   id="name"
                   value={form.full_name}
@@ -112,7 +112,7 @@ export default function Profile() {
                 />
               </div>
               <div className="field">
-                <label htmlFor="bio">个人简介</label>
+                <label htmlFor="bio">Bio</label>
                 <textarea
                   id="bio"
                   rows={4}
@@ -122,16 +122,16 @@ export default function Profile() {
                 />
               </div>
               <button className="button primary" type="submit">
-                {saving ? "保存中…" : "保存资料"}
+                {saving ? "Saving…" : "Save profile"}
               </button>
             </fieldset>
           </form>
         </section>
         <section className="panel recharge">
           <p className="eyebrow">MORE ROOM TO CREATE</p>
-          <h2>为下一份灵感充电。</h2>
+          <h2>Get more credits</h2>
           <p className="muted">
-            体验完整充值流程，不需要银行卡，不会产生费用。
+            Try checkout without a card or a real charge.
           </p>
           <div className="packages">
             {packages.map((p, i) => (
@@ -142,11 +142,11 @@ export default function Profile() {
                 <span>{p.name}</span>
                 <strong>
                   {p.credits.toLocaleString()}
-                  <small>积分</small>
+                  <small>credits</small>
                 </strong>
                 <p>
                   ¥{p.price}
-                  <small>模拟价格</small>
+                  <small>Demo price</small>
                 </p>
                 <button
                   className={`button ${i === 1 ? "primary" : "secondary"}`}
@@ -155,7 +155,7 @@ export default function Profile() {
                     setSelected({ ...p, requestId: crypto.randomUUID() });
                   }}
                 >
-                  模拟充值
+                  Try checkout
                 </button>
               </div>
             ))}
@@ -165,9 +165,9 @@ export default function Profile() {
       <section className="panel collection">
         <div className="recent-title">
           <h2>
-            我的作品 <span>{creations.length}</span>
+            My creations <span>{creations.length}</span>
           </h2>
-          <Link to="/ArtRoom">继续创作 ↗</Link>
+          <Link to="/ArtRoom">Keep creating ↗</Link>
         </div>
         <div className="profile-gallery">
           {creations.slice(0, 8).map((c) => (
@@ -175,7 +175,7 @@ export default function Profile() {
               key={c.id}
               href={c.image_url}
               download={`canvas-${c.id}.svg`}
-              title="下载作品"
+              title="Download artwork"
             >
               <img src={c.image_url} alt={c.prompt} />
               <p>{c.prompt}</p>
@@ -183,12 +183,12 @@ export default function Profile() {
           ))}
         </div>
         {!creations.length && (
-          <p className="muted">还没有作品，去 Art Room 留下第一份灵感吧。</p>
+          <p className="muted">Create your first image in Art Room.</p>
         )}
       </section>
       <div className="profile-layout">
         <section className="panel">
-          <h2>积分记录</h2>
+          <h2>Credit history</h2>
           <div className="ledger">
             {logs.map((l) => (
               <div className="ledger-row" key={l.id}>
@@ -205,25 +205,25 @@ export default function Profile() {
           </div>
         </section>
         <section className="panel">
-          <h2>模拟支付记录</h2>
+          <h2>Demo payments</h2>
           {!payments.length ? (
-            <p className="muted">暂无记录，选择套餐即可体验模拟支付。</p>
+            <p className="muted">Choose a pack to try a demo payment.</p>
           ) : (
             <div className="ledger">
               {payments.map((p) => (
                 <div className="ledger-row" key={p.id}>
                   <div>
                     <strong>
-                      ¥{p.amount} · {p.credits} 积分
+                      ¥{p.amount} · {p.credits} credits
                     </strong>
                     <small>{date(p.created_date)}</small>
                   </div>
                   <span className={`payment-status ${p.status}`}>
                     {
                       {
-                        success: "模拟成功",
-                        cancel: "已取消",
-                        failure: "模拟失败",
+                        success: "Succeeded",
+                        cancel: "Canceled",
+                        failure: "Failed",
                       }[p.status]
                     }
                   </span>
@@ -234,14 +234,14 @@ export default function Profile() {
         </section>
       </div>
       {selected && (
-        <Modal title="模拟支付" onClose={() => setSelected(null)} busy={busy}>
+        <Modal title="Demo checkout" onClose={() => setSelected(null)} busy={busy}>
           <div className="checkout-summary">
             <p>{selected.name}</p>
             <strong>¥{selected.price}</strong>
-            <span>{selected.credits} 演示积分</span>
+            <span>{selected.credits} demo credits</span>
           </div>
-          <Notice>这是本地演示，不会连接支付平台或产生真实扣款。</Notice>
-          <p>选择一个结果，体验对应的支付流程。</p>
+          <Notice>This demo does not contact a payment provider or charge you.</Notice>
+          <p>Choose an outcome to preview the payment flow.</p>
           <Notice error>{payError}</Notice>
           <div className="checkout-actions">
             <button
@@ -249,21 +249,21 @@ export default function Profile() {
               disabled={busy}
               onClick={() => checkout("success")}
             >
-              {busy ? "处理中…" : "模拟支付成功"}
+              {busy ? "Processing…" : "Simulate success"}
             </button>
             <button
               className="button secondary"
               disabled={busy}
               onClick={() => checkout("failure")}
             >
-              模拟失败
+              Simulate failure
             </button>
             <button
               className="button secondary"
               disabled={busy}
               onClick={() => checkout("cancel")}
             >
-              取消支付
+              Cancel payment
             </button>
           </div>
         </Modal>

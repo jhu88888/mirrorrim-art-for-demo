@@ -2,12 +2,12 @@ import React, { useEffect, useState } from "react";
 import { useSearchParams, Link } from "react-router-dom";
 import { api } from "../api/client";
 import { Notice, useDemo } from "../App";
-const styleNames = { dream: "柔和梦境", warm: "暖色胶片", mono: "黑白光影" };
+const styleNames = { dream: "Soft dream", warm: "Warm film", mono: "Monochrome" };
 const readFile = (file) =>
   new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(reader.result);
-    reader.onerror = () => reject(new Error("无法读取图片"));
+    reader.onerror = () => reject(new Error("Unable to read the image."));
     reader.readAsDataURL(file);
   });
 export default function ArtRoom() {
@@ -16,7 +16,7 @@ export default function ArtRoom() {
   const [mode, setMode] = useState("text-to-image");
   const [prompt, setPrompt] = useState(
     params.get("prompt") ||
-      "午后阳光下的静谧建筑，柔和的暖色调，留白与自然的光影",
+      "Quiet architecture in warm afternoon light, with open space and soft shadows",
   );
   const [ratio, setRatio] = useState("4:5");
   const [style, setStyle] = useState("dream");
@@ -52,8 +52,8 @@ export default function ArtRoom() {
     setUploading(true);
     try {
       if (!["image/png", "image/jpeg", "image/webp"].includes(file.type))
-        throw new Error("请选择 PNG、JPEG 或 WebP 图片");
-      if (file.size > 5 * 1024 * 1024) throw new Error("图片不能超过 5 MB");
+        throw new Error("Choose a PNG, JPEG or WebP image.");
+      if (file.size > 5 * 1024 * 1024) throw new Error("Images must be 5 MB or smaller.");
       const bitmap = await createImageBitmap(file);
       bitmap.close();
       const result = await api.upload(await readFile(file));
@@ -82,7 +82,7 @@ export default function ArtRoom() {
       );
       setSelected(data.creation);
       setHistory((rows) => [data.creation, ...rows]);
-      setMessage("模拟作品已保存到本地创作记录。");
+      setMessage("Image saved to local history.");
       await refresh();
     } catch (e) {
       setError(e.message);
@@ -91,7 +91,7 @@ export default function ArtRoom() {
     }
   }
   async function remove() {
-    if (!selected || !window.confirm("删除这条本地创作记录？")) return;
+    if (!selected || !window.confirm("Delete this creation from your local history?")) return;
     setDeleting(true);
     setError("");
     try {
@@ -99,7 +99,7 @@ export default function ArtRoom() {
       const next = history.filter((r) => r.id !== selected.id);
       setHistory(next);
       setSelected(next[0] || null);
-      setMessage("创作记录已删除。");
+      setMessage("Creation deleted.");
     } catch (e) {
       setError(e.message);
     } finally {
@@ -119,51 +119,51 @@ export default function ArtRoom() {
           </div>
           <span className="outline-pill">IMAGE</span>
         </div>
-        <div className="segmented" aria-label="创作模式">
+        <div className="segmented" aria-label="Creation mode">
           <button
             className={mode === "text-to-image" ? "active" : ""}
             disabled={busy}
             onClick={() => setMode("text-to-image")}
           >
-            ✧ 文生图
+            ✧ Text to image
           </button>
           <button
             className={mode === "image-to-image" ? "active" : ""}
             disabled={busy}
             onClick={() => setMode("image-to-image")}
           >
-            ▧ 图生图
+            ▧ Image to image
           </button>
         </div>
         <form onSubmit={generate}>
           <fieldset disabled={busy || uploading}>
             {mode === "image-to-image" && (
               <div className="field">
-                <label htmlFor="reference">参考图片</label>
+                <label htmlFor="reference">Reference image</label>
                 <label className="upload-zone" htmlFor="reference">
                   {source ? (
-                    <img src={source} alt="上传的参考图片" />
+                    <img src={source} alt="Uploaded reference image" />
                   ) : (
                     <>
                       <span className="upload-icon">＋</span>
-                      <strong>选择一张参考图</strong>
-                      <small>PNG / JPEG / WebP · 最大 5 MB</small>
+                      <strong>Choose a reference image</strong>
+                      <small>PNG / JPEG / WebP · 5 MB max</small>
                     </>
                   )}
                   <input
                     id="reference"
-                    aria-label="上传参考图片"
+                    aria-label="Upload reference image"
                     type="file"
                     accept="image/png,image/jpeg,image/webp"
                     onChange={upload}
                   />
                 </label>
-                {source && <small>点击图片可重新上传</small>}
+                {source && <small>Click the image to replace it</small>}
               </div>
             )}
             <div className="field">
               <label htmlFor="prompt">
-                {mode === "text-to-image" ? "描述你的想象" : "描述你想做的改变"}
+                {mode === "text-to-image" ? "Describe your image" : "Describe your changes"}
                 <span>{prompt.length}/2000</span>
               </label>
               <textarea
@@ -173,12 +173,12 @@ export default function ArtRoom() {
                 maxLength={2000}
                 rows={6}
                 required
-                placeholder="光线、色彩、情绪…让想法自然流动。"
+                placeholder="Describe the light, colors and mood…"
               />
-              <small>尽管大胆想象，让细节带来不同。</small>
+              <small>Try adding details about texture or lighting.</small>
             </div>
             <div className="field">
-              <label htmlFor="style">视觉风格</label>
+              <label htmlFor="style">Visual style</label>
               <select
                 id="style"
                 value={style}
@@ -192,7 +192,7 @@ export default function ArtRoom() {
               </select>
             </div>
             <div className="field">
-              <label>画幅比例</label>
+              <label>Aspect ratio</label>
               <div className="ratios">
                 {["1:1", "4:5", "16:9"].map((r) => (
                   <button
@@ -214,8 +214,8 @@ export default function ArtRoom() {
                 <strong>Local Studio</strong>
                 <small>
                   {mode === "text-to-image"
-                    ? "本地示例作品 · 不调用 AI 服务"
-                    : "参考图色调预览 · 不做语义重绘"}
+                    ? "Local samples · No AI calls"
+                    : "Color filters only, no AI edits"}
                 </small>
               </div>
               <span>MOCK</span>
@@ -227,22 +227,22 @@ export default function ArtRoom() {
                 !prompt.trim() || (mode === "image-to-image" && !source)
               }
             >
-              {busy ? "正在创作…" : "生成作品"} <span>✧ 5 积分</span>
+              {busy ? "Creating…" : "Generate"} <span>✧ 5 credits</span>
             </button>
           </fieldset>
         </form>
         <div className="balance">
-          可用演示积分 <strong>{user.credits}</strong>
-          <Link to="/Profile">模拟充值 ↗</Link>
+          Available credits <strong>{user.credits}</strong>
+          <Link to="/Profile">Add credits ↗</Link>
         </div>
-        {uploading && <Notice>正在上传图片…</Notice>}
+        {uploading && <Notice>Uploading image…</Notice>}
         <Notice error>{error}</Notice>
         <Notice>{message}</Notice>
       </aside>
       <section className="studio-canvas">
         <div className="canvas-top">
           <span className="eyebrow">THE CANVAS</span>
-          <span className="muted">想法，在这里变得可见。</span>
+          <span className="muted">Your image preview</span>
         </div>
         <div className={`preview ${busy ? "is-busy" : ""}`}>
           {selected ? (
@@ -250,14 +250,14 @@ export default function ArtRoom() {
           ) : (
             <div className="empty">
               <span className="empty-symbol">✳</span>
-              <h2>你的下一份灵感</h2>
-              <p>写下一段描述，开始第一次创作。</p>
+              <h2>Your next creation</h2>
+              <p>Enter a prompt to create your first image.</p>
             </div>
           )}
           {busy && (
             <div className="working">
               <span className="spinner" />
-              正在准备模拟作品
+              Preparing image preview
             </div>
           )}
         </div>
@@ -278,15 +278,15 @@ export default function ArtRoom() {
                 href={selected.image_url}
                 download={`canvas-${selected.id}.svg`}
               >
-                下载 ↓
+                Download ↓
               </a>
               <button
                 className="icon-button"
                 disabled={busy || deleting}
                 onClick={remove}
-                aria-label="删除当前作品"
+                aria-label="Delete current image"
               >
-                {deleting ? "删除中…" : "删除"}
+                {deleting ? "Deleting…" : "Delete"}
               </button>
             </div>
           </div>
@@ -294,15 +294,15 @@ export default function ArtRoom() {
         <section className="recent">
           <div className="recent-title">
             <h2>
-              最近创作 <span>{history.length}</span>
+              Recent creations <span>{history.length}</span>
             </h2>
-            <small>保存在本地，随时回来看看</small>
+            <small>Saved on this device</small>
           </div>
           <div className="recent-grid">
             {history.map((item) => (
               <button
                 key={item.id}
-                aria-label={`查看作品：${item.prompt}`}
+                aria-label={`View creation: ${item.prompt}`}
                 aria-pressed={selected?.id === item.id}
                 className={selected?.id === item.id ? "selected" : ""}
                 onClick={() => setSelected(item)}
@@ -311,7 +311,7 @@ export default function ArtRoom() {
               </button>
             ))}
             {!history.length && (
-              <p className="muted">还没有作品，从一个想法开始吧。</p>
+              <p className="muted">No images yet. Start with a prompt.</p>
             )}
           </div>
         </section>

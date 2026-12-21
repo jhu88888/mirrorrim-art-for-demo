@@ -5,7 +5,7 @@ import { api } from "../api/client";
 import { Loading, Notice } from "../App";
 import Modal from "../Modal";
 const date = (value) =>
-  new Date(value).toLocaleDateString("zh-CN", {
+  new Date(value).toLocaleDateString("en-US", {
     year: "numeric",
     month: "long",
     day: "numeric",
@@ -18,7 +18,7 @@ const blankArticle = {
   cover_image: "/art/01.svg",
   status: "published",
   author: "Canvas Journal",
-  tags: ["视觉手记"],
+  tags: ["Visual Notes"],
 };
 function ArticleEditor({ article, onClose, onSaved }) {
   const [form, setForm] = useState(article || blankArticle);
@@ -44,14 +44,14 @@ function ArticleEditor({ article, onClose, onSaved }) {
   }
   return (
     <Modal
-      title={article ? "编辑手记" : "写一篇手记"}
+      title={article ? "Edit post" : "New post"}
       onClose={onClose}
       busy={busy}
     >
       <form onSubmit={submit}>
         <fieldset disabled={busy} className="editor-fields">
           <div className="field">
-            <label htmlFor="article-title">标题</label>
+            <label htmlFor="article-title">Title</label>
             <input
               id="article-title"
               value={form.title}
@@ -61,7 +61,7 @@ function ArticleEditor({ article, onClose, onSaved }) {
             />
           </div>
           <div className="field">
-            <label htmlFor="article-slug">文章路径（英文或数字）</label>
+            <label htmlFor="article-slug">URL slug</label>
             <input
               id="article-slug"
               value={form.slug}
@@ -72,7 +72,7 @@ function ArticleEditor({ article, onClose, onSaved }) {
             />
           </div>
           <div className="field">
-            <label htmlFor="article-subtitle">摘要</label>
+            <label htmlFor="article-subtitle">Summary</label>
             <input
               id="article-subtitle"
               value={form.subtitle}
@@ -82,7 +82,7 @@ function ArticleEditor({ article, onClose, onSaved }) {
           </div>
           <div className="form-columns">
             <div className="field">
-              <label htmlFor="cover">封面</label>
+              <label htmlFor="cover">Cover</label>
               <select
                 id="cover"
                 value={form.cover_image}
@@ -90,25 +90,25 @@ function ArticleEditor({ article, onClose, onSaved }) {
               >
                 {[1, 2, 3, 4, 5, 6].map((n) => (
                   <option key={n} value={`/art/0${n}.svg`}>
-                    视觉习作 0{n}
+                    Study 0{n}
                   </option>
                 ))}
               </select>
             </div>
             <div className="field">
-              <label htmlFor="article-status">状态</label>
+              <label htmlFor="article-status">Status</label>
               <select
                 id="article-status"
                 value={form.status}
                 onChange={(e) => field("status", e.target.value)}
               >
-                <option value="published">已发布</option>
-                <option value="draft">草稿</option>
+                <option value="published">Published</option>
+                <option value="draft">Draft</option>
               </select>
             </div>
           </div>
           <div className="field">
-            <label htmlFor="article-body">正文（Markdown）</label>
+            <label htmlFor="article-body">Body (Markdown)</label>
             <textarea
               id="article-body"
               rows={10}
@@ -120,7 +120,7 @@ function ArticleEditor({ article, onClose, onSaved }) {
           </div>
           <Notice error>{error}</Notice>
           <button className="button primary" type="submit">
-            {busy ? "保存中…" : "保存到本地"}
+            {busy ? "Saving…" : "Save locally"}
           </button>
         </fieldset>
       </form>
@@ -141,7 +141,7 @@ export function Journal() {
     load().catch((e) => setError(e.message));
   }, []);
   async function remove(article) {
-    if (!window.confirm(`删除「${article.title}」？`)) return;
+    if (!window.confirm(`Delete “${article.title}”?`)) return;
     setDeleting(article.id);
     setError("");
     try {
@@ -159,20 +159,20 @@ export function Journal() {
         <div>
           <p className="eyebrow">THE CANVAS JOURNAL</p>
           <h1>
-            视觉<em>手记。</em>
+            Visual <em>Notes</em>
           </h1>
-          <p className="subtitle">关于图像、想象与创作的持续探索。</p>
+          <p className="subtitle">Notes on images, imagination and the creative process.</p>
         </div>
         <div className="journal-tools">
           <button
             className="button secondary"
             onClick={() => setManage(!manage)}
           >
-            {manage ? "返回阅读" : "管理本地文章"}
+            {manage ? "Back to reading" : "Manage posts"}
           </button>
           {manage && (
             <button className="button primary" onClick={() => setEditing(null)}>
-              ＋ 写手记
+              ＋ New post
             </button>
           )}
         </div>
@@ -197,7 +197,7 @@ export function Journal() {
                   <div className="journal-copy">
                     <p className="eyebrow">
                       {article.tags?.join(" / ")}
-                      {article.status === "draft" ? " · 草稿" : ""}
+                      {article.status === "draft" ? " · Draft" : ""}
                     </p>
                     <h2>{article.title}</h2>
                     <p>{article.subtitle}</p>
@@ -208,12 +208,12 @@ export function Journal() {
                 </Link>
                 {manage && (
                   <div className="article-actions">
-                    <button onClick={() => setEditing(article)}>编辑</button>
+                    <button onClick={() => setEditing(article)}>Edit</button>
                     <button
                       disabled={Boolean(deleting)}
                       onClick={() => remove(article)}
                     >
-                      {deleting === article.id ? "删除中…" : "删除"}
+                      {deleting === article.id ? "Deleting…" : "Delete"}
                     </button>
                   </div>
                 )}
@@ -224,8 +224,8 @@ export function Journal() {
       {articles &&
         !articles.filter((a) => manage || a.status === "published").length && (
           <div className="empty">
-            <h2>留白，也是新的开始。</h2>
-            <p>还没有已发布的手记，可以在「管理本地文章」里添加。</p>
+            <h2>A blank page awaits.</h2>
+            <p>No published posts yet. Open Manage posts to add one.</p>
           </div>
         )}
       {editing !== undefined && (
@@ -271,20 +271,20 @@ export function JournalArticle() {
   if (!article)
     return (
       <main className="page empty">
-        <h1>这篇手记还未写下。</h1>
+        <h1>Post not found.</h1>
         <Link className="button secondary" to="/journal">
-          返回 Journal
+          Back to Journal
         </Link>
       </main>
     );
   return (
     <main className="article page">
       <Link className="back-link" to="/journal">
-        ← 返回 Journal
+        ← Back to Journal
       </Link>
       <header className="article-header">
         <p className="eyebrow">
-          VISUAL NOTES {article.status === "draft" ? "· 本地草稿预览" : ""}
+          VISUAL NOTES {article.status === "draft" ? "· Draft preview" : ""}
         </p>
         <h1>{article.title}</h1>
         <p>{article.subtitle}</p>
@@ -300,7 +300,7 @@ export function JournalArticle() {
       <div className="prose">
         <Markdown
           components={{
-            img: ({ alt }) => <span className="muted">[图片：{alt}]</span>,
+            img: ({ alt }) => <span className="muted">[Image: {alt}]</span>,
             a: ({ children, href }) =>
               href?.startsWith("/") && !href.startsWith("//") ? (
                 <Link to={href}>{children}</Link>
@@ -314,9 +314,9 @@ export function JournalArticle() {
       </div>
       <section className="article-cta">
         <span className="eyebrow">TAKE AN IDEA WITH YOU</span>
-        <h2>把灵感带回创作。</h2>
+        <h2>Take this idea into the studio.</h2>
         <Link className="button primary" to="/ArtRoom">
-          在 Art Room 里试试 ↗
+          Try it in Art Room ↗
         </Link>
       </section>
     </main>

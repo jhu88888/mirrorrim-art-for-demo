@@ -7,7 +7,7 @@ const dist = resolve(root, "dist");
 try {
   await stat(resolve(dist, "index.html"));
 } catch {
-  console.error("请先执行 npm run build");
+  console.error("Run npm run build first.");
   process.exit(1);
 }
 const api = await createApi();

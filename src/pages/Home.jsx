@@ -14,12 +14,12 @@ export default function Home() {
             invites <em>curiosity.</em>
           </h1>
           <p className="hero-description">
-            让灵感有一个落脚的地方。
+            Give your ideas room to grow.
             <br />
-            从一段文字、一张图片，开始你的视觉探索。
+            Start with a few words or a reference image.
           </p>
           <Link className="button primary" to="/ArtRoom">
-            开始创作 <span>↗</span>
+            Start creating <span>↗</span>
           </Link>
         </div>
         <div className="hero-note">
@@ -31,7 +31,7 @@ export default function Home() {
           <small>THE CANVAS COLLECTION — 01</small>
         </div>
       </section>
-      <section className="gallery-strip" aria-label="本地作品画廊">
+      <section className="gallery-strip" aria-label="Local artwork gallery">
         {gallery.map((item, i) => (
           <Link
             className="gallery-card"
@@ -54,9 +54,9 @@ export default function Home() {
         ))}
       </section>
       <section className="home-bottom">
-        <p>看见不同，也创造不同。</p>
+        <p>A fresh perspective starts here.</p>
         <Link to="/journal">
-          阅读视觉手记 <span>↗</span>
+          Read the journal <span>↗</span>
         </Link>
       </section>
     </main>

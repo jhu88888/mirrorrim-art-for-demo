@@ -4,7 +4,7 @@ async function request(path, options = {}) {
     headers: { "Content-Type": "application/json", ...options.headers },
   });
   const data = await response.json();
-  if (!response.ok) throw new Error(data.error || "本地服务暂时不可用");
+  if (!response.ok) throw new Error(data.error || "Local server unavailable");
   return data;
 }
 export const api = {

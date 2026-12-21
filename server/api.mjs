@@ -27,7 +27,7 @@ async function body(req) {
   for await (const chunk of req) {
     size += chunk.length;
     if (size > 8 * 1024 * 1024)
-      throw fail("文件太大，请选择小于 5 MB 的图片。", 413);
+      throw fail("Choose an image under 5 MB.", 413);
     chunks.push(chunk);
   }
   try {
@@ -36,13 +36,13 @@ async function body(req) {
       throw new Error();
     return value;
   } catch {
-    throw fail("请求必须是 JSON 对象。");
+    throw fail("Expected a JSON object.");
   }
 }
 
 function requiredText(value, field, max = 2000) {
   if (typeof value !== "string" || !value.trim() || value.length > max)
-    throw fail(`${field}不能为空，且最多 ${max} 个字符。`);
+    throw fail(`${field} is required and must be at most ${max}  characters.`);
   return value.trim();
 }
 
@@ -50,19 +50,19 @@ function normalizeArticle(input, existing = {}) {
   const row = { ...existing, ...input };
   const slug = requiredText(row.slug, "Slug", 120);
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug))
-    throw fail("Slug 只能包含小写英文字母、数字和连字符。");
+    throw fail("Use lowercase letters, numbers and hyphens only.");
   if (!["draft", "published"].includes(row.status))
-    throw fail("文章状态无效。");
+    throw fail("Invalid post status.");
   const date = row.published_date || now();
-  if (!Number.isFinite(Date.parse(date))) throw fail("发布日期无效。");
+  if (!Number.isFinite(Date.parse(date))) throw fail("Invalid publication date.");
   const cover = row.cover_image || "/art/01.svg";
-  if (!/^\/art\/0[1-6]\.svg$/.test(cover)) throw fail("请选择本地封面。");
+  if (!/^\/art\/0[1-6]\.svg$/.test(cover)) throw fail("Choose a local cover image.");
   return {
     id: existing.id || randomUUID(),
-    title: requiredText(row.title, "标题", 160),
+    title: requiredText(row.title, "Title", 160),
     slug,
     subtitle: String(row.subtitle || "").slice(0, 300),
-    body: requiredText(row.body, "正文", 50000),
+    body: requiredText(row.body, "Body", 50000),
     cover_image: cover,
     author: String(row.author || "Canvas Journal").slice(0, 80),
     status: row.status,
@@ -73,7 +73,7 @@ function normalizeArticle(input, existing = {}) {
           .map((t) => t.slice(0, 40))
       : [],
     published_date: date,
-    default_locale: "zh",
+    default_locale: "en",
     translations: [],
     cta_path: "/ArtRoom",
   };
@@ -101,19 +101,19 @@ export async function createApi({
       if (!["GET", "HEAD"].includes(req.method)) {
         const origin = req.headers.origin;
         if (origin && new URL(origin).host !== req.headers.host)
-          throw fail("仅支持同源本地请求。", 403);
+          throw fail("Only same-origin requests are allowed.", 403);
         if (!req.headers["content-type"]?.startsWith("application/json"))
-          throw fail("Content-Type 必须为 application/json。", 415);
+          throw fail("Use application/json for Content-Type.", 415);
       }
       if (path.startsWith("/media/") && ["GET", "HEAD"].includes(req.method)) {
         const name = path.slice(7);
         if (!/^[a-f0-9-]+\.(svg|png|jpg|webp)$/.test(name))
-          throw fail("图片不存在。", 404);
+          throw fail("Image not found.", 404);
         let bytes;
         try {
           bytes = await readFile(resolve(mediaDir, name));
         } catch (e) {
-          if (e.code === "ENOENT") throw fail("图片不存在。", 404);
+          if (e.code === "ENOENT") throw fail("Image not found.", 404);
           throw e;
         }
         const types = {
@@ -138,7 +138,7 @@ export async function createApi({
         const input = await body(req);
         return send(
           await store.mutate((db) => {
-            db.user.full_name = requiredText(input.full_name, "姓名", 80);
+            db.user.full_name = requiredText(input.full_name, "Name", 80);
             db.user.bio = String(input.bio || "").slice(0, 500);
             return db.user;
           }),
@@ -161,7 +161,7 @@ export async function createApi({
           CreditLog: "creditLogs",
           Payment: "payments",
         };
-        if (!tables[entity]) throw fail("此功能在 demo 中未启用。", 404);
+        if (!tables[entity]) throw fail("This feature is unavailable in the demo.", 404);
         let rows = db[tables[entity]];
         if (entity === "Article") {
           if (url.searchParams.has("slug"))
@@ -180,10 +180,10 @@ export async function createApi({
           /^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/]+={0,2})$/.exec(
             input.data || "",
           );
-        if (!match) throw fail("仅支持 PNG、JPEG 和 WebP 图片。");
+        if (!match) throw fail("Only PNG, JPEG and WebP are supported.");
         const bytes = Buffer.from(match[2], "base64");
         if (bytes.length > 5 * 1024 * 1024)
-          throw fail("图片不能超过 5 MB。", 413);
+          throw fail("Images must be 5 MB or smaller.", 413);
         const valid =
           match[1] === "png"
             ? bytes
@@ -193,7 +193,7 @@ export async function createApi({
               ? bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255
               : bytes.toString("ascii", 0, 4) === "RIFF" &&
                 bytes.toString("ascii", 8, 12) === "WEBP";
-        if (!valid) throw fail("图片格式与内容不一致。");
+        if (!valid) throw fail("Image content does not match the file type.");
         const name = `${randomUUID()}.${match[1] === "jpeg" ? "jpg" : match[1]}`;
         await writeFile(resolve(mediaDir, name), bytes);
         return send({ file_url: `/media/${name}` });
@@ -202,11 +202,11 @@ export async function createApi({
         const name = path.slice("/api/functions/".length);
         const input = await body(req);
         if (["generate_image", "edit_image"].includes(name)) {
-          const prompt = requiredText(input.prompt, "提示词");
+          const prompt = requiredText(input.prompt, "Prompt");
           const ratio = input.aspect_ratio || "1:1";
-          if (!sizes[ratio]) throw fail("不支持的画幅比例。");
+          if (!sizes[ratio]) throw fail("Unsupported aspect ratio.");
           const style = input.style || "dream";
-          if (!styles.includes(style)) throw fail("不支持的风格。");
+          if (!styles.includes(style)) throw fail("Unsupported style.");
           const [width, height] = sizes[ratio];
           let source;
           if (name === "edit_image") {
@@ -215,12 +215,12 @@ export async function createApi({
               typeof imageUrl !== "string" ||
               !/^\/media\/[a-f0-9-]+\.(png|jpg|webp)$/.test(imageUrl)
             )
-              throw fail("请先上传本地参考图片。");
+              throw fail("Upload a reference image first.");
             let bytes;
             try {
               bytes = await readFile(resolve(mediaDir, imageUrl.slice(7)));
             } catch {
-              throw fail("参考图片不存在，请重新上传。");
+              throw fail("Reference image missing. Upload it again.");
             }
             const type = imageUrl.endsWith(".jpg")
               ? "jpeg"
@@ -244,7 +244,7 @@ export async function createApi({
           await writeFile(resolve(mediaDir, `${id}.svg`), svg);
           const creation = await store.mutate((db) => {
             if (db.user.credits < 5)
-              throw fail("演示积分不足，请前往个人页面模拟充值。", 402);
+              throw fail("Insufficient credits. Add demo credits on your profile page.", 402);
             const item = {
               id,
               user_id: db.user.id,
@@ -264,7 +264,7 @@ export async function createApi({
             db.creditLogs.unshift({
               id: randomUUID(),
               amount: -5,
-              description: name === "edit_image" ? "图生图模拟" : "文生图模拟",
+              description: name === "edit_image" ? "Image to image preview" : "Text to image preview",
               created_date: now(),
             });
             return item;
@@ -281,7 +281,7 @@ export async function createApi({
           return send(
             await store.mutate((db) => {
               if (!db.creations.some((r) => r.id === input.id))
-                throw fail("创作记录不存在。", 404);
+                throw fail("Creation not found.", 404);
               db.creations = db.creations.filter((r) => r.id !== input.id);
               return { success: true };
             }),
@@ -296,14 +296,14 @@ export async function createApi({
                 input.id ? r.id === input.id : r.slug === input.slug,
               );
               if (input.action === "delete") {
-                if (!existing) throw fail("文章不存在。", 404);
+                if (!existing) throw fail("Article not found.", 404);
                 db.articles = db.articles.filter((r) => r.id !== existing.id);
                 return { success: true, deleted_id: existing.id };
               }
               if (!["create", "update"].includes(input.action))
-                throw fail("不支持的文章操作。");
+                throw fail("Unsupported article action.");
               if (input.action === "update" && !existing)
-                throw fail("文章不存在。", 404);
+                throw fail("Article not found.", 404);
               const row = normalizeArticle(
                 input.data || {},
                 input.action === "update" ? existing : {},
@@ -311,7 +311,7 @@ export async function createApi({
               if (
                 db.articles.some((r) => r.slug === row.slug && r.id !== row.id)
               )
-                throw fail("Slug 已存在。", 409);
+                throw fail("Slug already taken.", 409);
               if (input.action === "create") db.articles.unshift(row);
               else
                 db.articles = db.articles.map((r) =>
@@ -322,7 +322,7 @@ export async function createApi({
           );
         }
         if (name === "mockCheckout") {
-          const key = requiredText(input.idempotency_key, "请求编号", 100);
+          const key = requiredText(input.idempotency_key, "Request ID", 100);
           return send(
             await store.mutate((db) => {
               const previous = db.payments.find(
@@ -336,9 +336,9 @@ export async function createApi({
                   mock: true,
                 };
               const pack = db.packages.find((p) => p.id === input.package_id);
-              if (!pack) throw fail("请选择有效的充值套餐。");
+              if (!pack) throw fail("Choose a valid credit pack.");
               if (!["success", "cancel", "failure"].includes(input.outcome))
-                throw fail("请选择演示支付结果。");
+                throw fail("Choose a payment outcome.");
               const payment = {
                 id: randomUUID(),
                 idempotency_key: key,
@@ -356,7 +356,7 @@ export async function createApi({
                 db.creditLogs.unshift({
                   id: randomUUID(),
                   amount: pack.credits,
-                  description: `模拟充值 · ${pack.name}`,
+                  description: `Demo top-up · ${pack.name}`,
                   created_date: now(),
                 });
               }
@@ -364,16 +364,16 @@ export async function createApi({
             }),
           );
         }
-        throw fail("此功能在 demo 中未启用。", 404);
+        throw fail("This feature is unavailable in the demo.", 404);
       }
-      throw fail("接口不存在或请求方法不支持。", 404);
+      throw fail("Unknown endpoint or unsupported method.", 404);
     } catch (error) {
       if (!error.status) console.error(error);
       send(
         {
           error: error.status
             ? error.message
-            : "本地服务发生错误，请查看终端。",
+            : "Local server error. Check the terminal.",
         },
         error.status || 500,
       );
